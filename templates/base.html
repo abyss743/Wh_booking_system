@@ -1,35 +1,57 @@
+<!-- Student Name: Ivan Tamrakar -->
+<!-- Module: UFCFES-30-1 Web Development and Databases -->
 <!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
+    <!-- The viewport meta tag is what makes the site responsive on phones -->
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>World Hotels Booking</title>
+    <title>{% block title %}World Hotels{% endblock %}</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
 </head>
 <body>
-    <header>
-        <h1>World Hotels (WH)</h1>
-        <nav>
-            <a href="{{ url_for('index') }}">Home</a>
-        </nav>
-    </header>
-    
-    <main>
-        {% with messages = get_flashed_messages() %}
-            {% if messages %}
-                <ul class="flashes">
-                {% for message in messages %}
-                    <li>{{ message }}</li>
-                {% endfor %}
+    <header class="site-header">
+        <div class="container header-inner">
+            <a href="{{ url_for('index') }}" class="logo">World<span>Hotels</span></a>
+
+            <!-- CSS-only hamburger: a hidden checkbox drives the menu without JavaScript -->
+            <input type="checkbox" id="nav-toggle" class="nav-toggle">
+            <label for="nav-toggle" class="hamburger" aria-label="Toggle navigation">
+                <span></span><span></span><span></span>
+            </label>
+
+            <nav>
+                <ul class="nav-links">
+                    <li><a href="{{ url_for('index') }}">Home</a></li>
+                    <li><a href="{{ url_for('index') }}#destinations">Destinations</a></li>
+                    <li><a href="{{ url_for('about') }}">About</a></li>
                 </ul>
+            </nav>
+        </div>
+    </header>
+
+    <main>
+        <!-- Flash messages appear here when the server sends feedback -->
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                <div class="container">
+                    {% for category, message in messages %}
+                        <div class="flash flash-{{ category }}">{{ message }}</div>
+                    {% endfor %}
+                </div>
             {% endif %}
         {% endwith %}
-        
+
         {% block content %}{% endblock %}
     </main>
 
-    <footer>
-        <p>&copy; 2026 World Hotels Booking System</p>
+    <footer class="site-footer">
+        <div class="container footer-inner">
+            <p>&copy; 2026 World Hotels Booking System. A student project for UFCFES-30-1.</p>
+            <p>UK Destinations &middot; Secure Booking &middot; 24/7 Support</p>
+        </div>
     </footer>
 </body>
 </html>

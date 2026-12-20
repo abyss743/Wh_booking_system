@@ -1,0 +1,183 @@
+/* Student Name: Ivan Tamrakar */
+/* Module: UFCFES-30-1 Web Development and Databases */
+
+/* ---------- Design tokens ---------- */
+:root {
+    --navy: #1a2a4a;
+    --navy-dark: #12203a;
+    --gold: #c9a227;
+    --gold-dark: #a8861d;
+    --bg: #f4f6f9;
+    --text: #2d2d2d;
+    --muted: #6b7280;
+    --white: #ffffff;
+    --shadow: 0 6px 18px rgba(26, 42, 74, 0.12);
+    --radius: 12px;
+}
+
+/* ---------- Reset & base (mobile-first) ---------- */
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+body {
+    font-family: 'Poppins', 'Segoe UI', Arial, sans-serif;
+    color: var(--text);
+    background: var(--bg);
+    line-height: 1.6;
+}
+
+.container { width: 90%; max-width: 1200px; margin: 0 auto; }
+.narrow { max-width: 800px; }
+
+h1, h2, h3 { color: var(--navy); line-height: 1.25; }
+a { text-decoration: none; color: inherit; }
+
+/* ---------- Header & navigation ---------- */
+.site-header { background: var(--navy); position: sticky; top: 0; z-index: 100; }
+.header-inner { display: flex; align-items: center; justify-content: space-between; padding: 14px 0; }
+
+.logo { color: var(--white); font-size: 1.4rem; font-weight: 700; letter-spacing: 0.5px; }
+.logo span { color: var(--gold); }
+
+.nav-toggle { display: none; }
+
+.hamburger {
+    display: flex; flex-direction: column; gap: 5px;
+    cursor: pointer; padding: 6px;
+}
+.hamburger span { width: 26px; height: 3px; background: var(--white); border-radius: 2px; }
+
+.nav-links {
+    list-style: none;
+    display: none;                 /* hidden on mobile until toggled */
+    flex-direction: column;
+    position: absolute;
+    top: 100%; left: 0; right: 0;
+    background: var(--navy-dark);
+    padding: 10px 5%;
+}
+.nav-toggle:checked ~ .nav-links { display: flex; }
+
+.nav-links a {
+    color: var(--white);
+    padding: 12px 4px;
+    display: block;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    transition: color 0.2s ease;
+}
+.nav-links a:hover { color: var(--gold); }
+
+/* ---------- Hero ---------- */
+.hero {
+    background: linear-gradient(135deg, var(--navy) 0%, var(--navy-dark) 100%);
+    color: var(--white);
+    text-align: center;
+    padding: 56px 0;
+}
+.hero h1 { color: var(--white); font-size: 1.9rem; margin-bottom: 12px; }
+.hero p { color: rgba(255, 255, 255, 0.85); margin-bottom: 24px; }
+
+/* ---------- Buttons ---------- */
+.btn {
+    display: inline-block;
+    padding: 12px 26px;
+    border-radius: 30px;
+    font-weight: 600;
+    transition: transform 0.15s ease, box-shadow 0.15s ease, background 0.2s ease;
+    cursor: pointer;
+    border: none;
+    font-size: 0.95rem;
+}
+.btn-primary { background: var(--gold); color: var(--navy-dark); }
+.btn-primary:hover { background: var(--gold-dark); transform: translateY(-2px); box-shadow: var(--shadow); }
+.btn-outline { border: 2px solid var(--navy); color: var(--navy); width: 100%; text-align: center; }
+.btn-outline:hover { background: var(--navy); color: var(--white); }
+
+/* ---------- Feature strip ---------- */
+.features { background: var(--white); padding: 22px 0; box-shadow: var(--shadow); }
+.feature-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; }
+.feature { display: flex; align-items: center; gap: 10px; justify-content: center; color: var(--muted); }
+.feature-icon { font-size: 1.4rem; }
+
+/* ---------- Destinations ---------- */
+.destinations { padding: 48px 0; }
+.destinations h2 { text-align: center; font-size: 1.7rem; }
+.section-sub { text-align: center; color: var(--muted); margin-bottom: 28px; }
+
+.card-grid { display: grid; grid-template-columns: 1fr; gap: 24px; }
+
+.card {
+    background: var(--white);
+    border-radius: var(--radius);
+    overflow: hidden;
+    box-shadow: var(--shadow);
+    display: flex;
+    flex-direction: column;
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+.card:hover { transform: translateY(-6px); box-shadow: 0 12px 28px rgba(26, 42, 74, 0.2); }
+
+.card-media {
+    background: linear-gradient(135deg, #2b4a7e, var(--navy));
+    color: var(--white);
+    padding: 28px 20px 22px;
+    position: relative;
+    text-align: center;
+}
+.card-media h3 { color: var(--white); font-size: 1.3rem; }
+.capacity-badge {
+    position: absolute; top: 12px; right: 12px;
+    background: var(--gold); color: var(--navy-dark);
+    font-size: 0.75rem; font-weight: 600;
+    padding: 4px 10px; border-radius: 20px;
+}
+
+.card-body { padding: 20px; display: flex; flex-direction: column; gap: 12px; flex: 1; }
+.price-row { display: flex; justify-content: space-between; align-items: center; font-size: 0.95rem; }
+.price-row span { color: var(--muted); }
+.price-row strong { color: var(--navy); }
+.card-body .btn { margin-top: auto; }
+
+/* ---------- Static page ---------- */
+.page { padding: 48px 0; }
+.page h1 { margin-bottom: 16px; }
+.page h2 { margin: 24px 0 10px; font-size: 1.3rem; }
+.page p { margin-bottom: 12px; color: var(--text); }
+.steps { margin: 0 0 16px 20px; }
+.steps li { margin-bottom: 6px; }
+
+/* ---------- Flash messages ---------- */
+.flash { padding: 12px 16px; border-radius: 8px; margin: 14px 0; font-weight: 500; }
+.flash-success { background: #e6f7ec; color: #1c7c3f; border: 1px solid #b6e6c4; }
+.flash-error { background: #fdecec; color: #b3261e; border: 1px solid #f5c2c0; }
+.flash-info { background: #e8f0fe; color: #1a56b0; border: 1px solid #c4d7f5; }
+
+/* ---------- Footer ---------- */
+.site-footer { background: var(--navy-dark); color: rgba(255, 255, 255, 0.8); padding: 26px 0; margin-top: 40px; }
+.footer-inner { text-align: center; font-size: 0.9rem; }
+.footer-inner p { margin: 4px 0; }
+
+/* ---------- Tablet breakpoint (>= 768px) ---------- */
+@media (min-width: 768px) {
+    .hamburger { display: none; }          /* no need for hamburger on tablet+ */
+    .nav-links {
+        display: flex;                      /* links always visible */
+        flex-direction: row;
+        position: static;
+        background: transparent;
+        padding: 0;
+        gap: 26px;
+    }
+    .nav-links a { border-bottom: none; padding: 0; }
+
+    .hero { padding: 80px 0; }
+    .hero h1 { font-size: 2.6rem; }
+
+    .feature-grid { grid-template-columns: repeat(4, 1fr); }
+    .card-grid { grid-template-columns: repeat(2, 1fr); }
+}
+
+/* ---------- Desktop breakpoint (>= 1024px) ---------- */
+@media (min-width: 1024px) {
+    .hero h1 { font-size: 3rem; }
+    .card-grid { grid-template-columns: repeat(3, 1fr); }
+}

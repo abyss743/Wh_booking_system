@@ -1,7 +1,53 @@
+<!-- Student Name: Ivan Tamrakar -->
+<!-- Module: UFCFES-30-1 Web Development and Databases -->
 {% extends "base.html" %}
 
+{% block title %}World Hotels &middot; Book Your Stay{% endblock %}
+
 {% block content %}
-    <h2>Welcome to World Hotels</h2>
-    <p>Your premium hotel booking system across the UK.</p>
-    <p>Database Status: Ready.</p>
+<section class="hero">
+    <div class="container">
+        <h1>Stay Across the United Kingdom</h1>
+        <p>Comfortable rooms, honest prices and easy booking in 17 popular cities.</p>
+        <a href="#destinations" class="btn btn-primary">Explore Destinations</a>
+    </div>
+</section>
+
+<section class="features">
+    <div class="container feature-grid">
+        <div class="feature"><span class="feature-icon">📶</span><p>Free Wi-Fi</p></div>
+        <div class="feature"><span class="feature-icon">🍳</span><p>Breakfast Option</p></div>
+        <div class="feature"><span class="feature-icon">📺</span><p>Flat-Screen TV</p></div>
+        <div class="feature"><span class="feature-icon">🛎️</span><p>Room Service</p></div>
+    </div>
+</section>
+
+<section id="destinations" class="destinations">
+    <div class="container">
+        <h2>Our Destinations</h2>
+        <p class="section-sub">Prices shown are for a Standard room, per night.</p>
+
+        <div class="card-grid">
+            {% for city in cities %}
+            <article class="card">
+                <div class="card-media">
+                    <span class="capacity-badge">{{ city.total_capacity }} rooms</span>
+                    <h3>{{ city.city_name }}</h3>
+                </div>
+                <div class="card-body">
+                    <div class="price-row">
+                        <span>Peak season</span>
+                        <strong>£{{ '%.2f'|format(city.peak_rate) }}</strong>
+                    </div>
+                    <div class="price-row">
+                        <span>Off-peak season</span>
+                        <strong>£{{ '%.2f'|format(city.offpeak_rate) }}</strong>
+                    </div>
+                    <a href="#" class="btn btn-outline">View Rooms</a>
+                </div>
+            </article>
+            {% endfor %}
+        </div>
+    </div>
+</section>
 {% endblock %}
