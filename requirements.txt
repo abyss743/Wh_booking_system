@@ -1,3 +1,5 @@
 Flask
 PyMySQL
 python-dotenv
+Flask-WTF
+WTForms

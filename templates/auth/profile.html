@@ -1,0 +1,20 @@
+<!-- Student Name: Ivan Tamrakar -->
+<!-- Module: UFCFES-30-1 Web Development and Databases -->
+{% extends "base.html" %}
+{% block title %}My Profile{% endblock %}
+{% block content %}
+<div class="auth-container">
+    <h2>My Profile</h2>
+    <p>Welcome, <strong>{{ session['username'] }}</strong>! Your role is: <span class="role-badge">{{ session['role'] }}</span></p>
+    
+    <h3>Update Password</h3>
+    <form method="POST" action="{{ url_for('profile') }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <div class="form-group">
+            <label for="new_password">New Password</label>
+            <input type="password" id="new_password" name="new_password" required minlength="6">
+        </div>
+        <button type="submit" class="btn btn-primary full-width">Update Password</button>
+    </form>
+</div>
+{% endblock %}
