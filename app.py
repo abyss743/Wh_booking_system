@@ -157,6 +157,11 @@ def profile():
             db.close()
             
     return render_template('auth/profile.html')
+@app.route('/admin')
+@admin_required
+def admin_dashboard():
+    """Placeholder for the Admin Dashboard (to be fully built later)."""
+    return render_template('admin/dashboard.html')
 
 # --- EXISTING ROUTES ---
 
