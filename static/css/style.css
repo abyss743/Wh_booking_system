@@ -1,6 +1,7 @@
 /* Student Name: Ivan Tamrakar */
 /* Module: UFCFES-30-1 Web Development and Databases */
 
+
 /* ---------- Design tokens ---------- */
 :root {
     --navy: #1a2a4a;
@@ -16,11 +17,9 @@
 }
 
 /* ---------- Reset & base (mobile-first) ---------- */
-html { scroll-behavior: smooth; }
-
-#home,
-#destinations { scroll-margin-top: 90px; }
 * { margin: 0; padding: 0; box-sizing: border-box; }
+
+html { scroll-behavior: smooth; }
 
 body {
     font-family: 'Poppins', 'Segoe UI', Arial, sans-serif;
@@ -35,9 +34,19 @@ body {
 h1, h2, h3 { color: var(--navy); line-height: 1.25; }
 a { text-decoration: none; color: inherit; }
 
+#home,
+#destinations { scroll-margin-top: 90px; }
+
 /* ---------- Header & navigation ---------- */
 .site-header { background: var(--navy); position: sticky; top: 0; z-index: 100; }
-.header-inner { display: flex; align-items: center; justify-content: space-between; padding: 14px 0; }
+
+.header-inner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 14px 0;
+    position: relative;
+}
 
 .logo { color: var(--white); font-size: 1.4rem; font-weight: 700; letter-spacing: 0.5px; }
 .logo span { color: var(--gold); }
@@ -45,8 +54,13 @@ a { text-decoration: none; color: inherit; }
 .nav-toggle { display: none; }
 
 .hamburger {
-    display: flex; flex-direction: column; gap: 5px;
-    cursor: pointer; padding: 6px;
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    cursor: pointer;
+    padding: 6px;
+    z-index: 102;
+    position: relative;
 }
 .hamburger span { width: 26px; height: 3px; background: var(--white); border-radius: 2px; }
 
@@ -58,8 +72,9 @@ a { text-decoration: none; color: inherit; }
     top: 100%; left: 0; right: 0;
     background: var(--navy-dark);
     padding: 10px 5%;
+    z-index: 101;
 }
-.nav-toggle:checked ~ .nav-links { display: flex; }
+.nav-toggle:checked ~ nav .nav-links { display: flex; }
 
 .nav-links li {
     display: flex;
@@ -79,32 +94,24 @@ a { text-decoration: none; color: inherit; }
 .nav-links li.active a {
     color: var(--gold);
     font-weight: 600;
-    /* Modern underline properties that perfectly match text width */
     text-decoration: underline;
     text-decoration-color: var(--gold);
     text-decoration-thickness: 2px;
-    text-underline-offset: 6px; /* Pushes the line down so it doesn't cut into letters */
-}
-
-/* Ensure the Login/Register buttons don't get an underline */
-.nav-links li.active .btn-nav {
-    text-decoration: none;
+    text-underline-offset: 6px;
 }
 
 .btn-nav {
-    padding: 6px 18px !important; /* Reduced padding to match text height */
-    margin: 0 !important;         
-    border-bottom: none !important; 
+    padding: 6px 18px !important;
+    margin: 0 !important;
+    border-bottom: none !important;
     line-height: 1.4;
-    display: inline-flex;         /* Flexbox ensures perfect centering */
+    display: inline-flex;
     align-items: center;
     vertical-align: middle;
-    font-size: 0.9rem;            /* Slightly smaller font to match nav links */
+    font-size: 0.9rem;
+    text-decoration: none !important;
 }
-
-.nav-links li.active .btn-nav::after {
-    display: none;
-}
+.nav-links li.active .btn-nav { text-decoration: none; }
 
 /* ---------- Hero ---------- */
 .hero {
@@ -191,37 +198,7 @@ a { text-decoration: none; color: inherit; }
 .flash-error { background: #fdecec; color: #b3261e; border: 1px solid #f5c2c0; }
 .flash-info { background: #e8f0fe; color: #1a56b0; border: 1px solid #c4d7f5; }
 
-/* ---------- Footer ---------- */
-.site-footer { background: var(--navy-dark); color: rgba(255, 255, 255, 0.8); padding: 26px 0; margin-top: 40px; }
-.footer-inner { text-align: center; font-size: 0.9rem; }
-.footer-inner p { margin: 4px 0; }
-
-/* ---------- Tablet breakpoint (>= 768px) ---------- */
-@media (min-width: 768px) {
-    .hamburger { display: none; }          /* no need for hamburger on tablet+ */
-    .nav-links {
-        display: flex;                      /* links always visible */
-        flex-direction: row;
-        position: static;
-        background: transparent;
-        padding: 0;
-        gap: 26px;
-    }
-    .nav-links a { border-bottom: none; padding: 0; }
-
-    .hero { padding: 80px 0; }
-    .hero h1 { font-size: 2.6rem; }
-
-    .feature-grid { grid-template-columns: repeat(4, 1fr); }
-    .card-grid { grid-template-columns: repeat(2, 1fr); }
-}
-
-/* ---------- Desktop breakpoint (>= 1024px) ---------- */
-@media (min-width: 1024px) {
-    .hero h1 { font-size: 3rem; }
-    .card-grid { grid-template-columns: repeat(3, 1fr); }
-}
-/* ---------- Authentication & Forms ---------- */
+/* ---------- Authentication & forms ---------- */
 .auth-container {
     max-width: 450px;
     margin: 60px auto;
@@ -255,5 +232,34 @@ a { text-decoration: none; color: inherit; }
     background: var(--navy); color: var(--white);
     padding: 4px 12px; border-radius: 20px; font-size: 0.85rem;
 }
-.btn-nav { padding: 8px 18px; font-size: 0.85rem; }
-.admin-link { color: var(--gold) !important; font-weight: 600; }
+
+/* ---------- Footer ---------- */
+.site-footer { background: var(--navy-dark); color: rgba(255, 255, 255, 0.8); padding: 26px 0; margin-top: 40px; }
+.footer-inner { text-align: center; font-size: 0.9rem; }
+.footer-inner p { margin: 4px 0; }
+
+/* ---------- Tablet breakpoint (>= 768px) ---------- */
+@media (min-width: 768px) {
+    .hamburger { display: none; }
+    .nav-links {
+        display: flex;
+        flex-direction: row;
+        position: static;
+        background: transparent;
+        padding: 0;
+        gap: 26px;
+    }
+    .nav-links a { border-bottom: none; padding: 0; }
+
+    .hero { padding: 80px 0; }
+    .hero h1 { font-size: 2.6rem; }
+
+    .feature-grid { grid-template-columns: repeat(4, 1fr); }
+    .card-grid { grid-template-columns: repeat(2, 1fr); }
+}
+
+/* ---------- Desktop breakpoint (>= 1024px) ---------- */
+@media (min-width: 1024px) {
+    .hero h1 { font-size: 3rem; }
+    .card-grid { grid-template-columns: repeat(3, 1fr); }
+}
