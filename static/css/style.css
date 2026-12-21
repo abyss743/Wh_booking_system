@@ -16,6 +16,10 @@
 }
 
 /* ---------- Reset & base (mobile-first) ---------- */
+html { scroll-behavior: smooth; }
+
+#home,
+#destinations { scroll-margin-top: 90px; }
 * { margin: 0; padding: 0; box-sizing: border-box; }
 
 body {
@@ -48,7 +52,7 @@ a { text-decoration: none; color: inherit; }
 
 .nav-links {
     list-style: none;
-    display: none;                 /* hidden on mobile until toggled */
+    display: none;
     flex-direction: column;
     position: absolute;
     top: 100%; left: 0; right: 0;
@@ -57,14 +61,50 @@ a { text-decoration: none; color: inherit; }
 }
 .nav-toggle:checked ~ .nav-links { display: flex; }
 
+.nav-links li {
+    display: flex;
+    align-items: center;
+}
+
 .nav-links a {
     color: var(--white);
     padding: 12px 4px;
     display: block;
     border-bottom: 1px solid rgba(255, 255, 255, 0.08);
     transition: color 0.2s ease;
+    position: relative;
 }
 .nav-links a:hover { color: var(--gold); }
+
+.nav-links li.active a {
+    color: var(--gold);
+    font-weight: 600;
+    /* Modern underline properties that perfectly match text width */
+    text-decoration: underline;
+    text-decoration-color: var(--gold);
+    text-decoration-thickness: 2px;
+    text-underline-offset: 6px; /* Pushes the line down so it doesn't cut into letters */
+}
+
+/* Ensure the Login/Register buttons don't get an underline */
+.nav-links li.active .btn-nav {
+    text-decoration: none;
+}
+
+.btn-nav {
+    padding: 6px 18px !important; /* Reduced padding to match text height */
+    margin: 0 !important;         
+    border-bottom: none !important; 
+    line-height: 1.4;
+    display: inline-flex;         /* Flexbox ensures perfect centering */
+    align-items: center;
+    vertical-align: middle;
+    font-size: 0.9rem;            /* Slightly smaller font to match nav links */
+}
+
+.nav-links li.active .btn-nav::after {
+    display: none;
+}
 
 /* ---------- Hero ---------- */
 .hero {
@@ -181,3 +221,39 @@ a { text-decoration: none; color: inherit; }
     .hero h1 { font-size: 3rem; }
     .card-grid { grid-template-columns: repeat(3, 1fr); }
 }
+/* ---------- Authentication & Forms ---------- */
+.auth-container {
+    max-width: 450px;
+    margin: 60px auto;
+    background: var(--white);
+    padding: 40px;
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+}
+.auth-container h2 { text-align: center; margin-bottom: 24px; }
+.auth-container h3 { margin-top: 24px; margin-bottom: 12px; font-size: 1.1rem; }
+
+.form-group { margin-bottom: 18px; }
+.form-group label { display: block; margin-bottom: 6px; font-weight: 500; color: var(--navy); }
+.form-group input {
+    width: 100%;
+    padding: 12px;
+    border: 1px solid #d1d5db;
+    border-radius: 8px;
+    font-size: 1rem;
+    font-family: inherit;
+    transition: border-color 0.2s ease;
+}
+.form-group input:focus { outline: none; border-color: var(--gold); box-shadow: 0 0 0 3px rgba(201, 162, 39, 0.2); }
+
+.full-width { width: 100%; margin-top: 10px; }
+.auth-link { text-align: center; margin-top: 20px; color: var(--muted); font-size: 0.9rem; }
+.auth-link a { color: var(--navy); font-weight: 600; }
+.auth-link a:hover { color: var(--gold); }
+
+.role-badge {
+    background: var(--navy); color: var(--white);
+    padding: 4px 12px; border-radius: 20px; font-size: 0.85rem;
+}
+.btn-nav { padding: 8px 18px; font-size: 0.85rem; }
+.admin-link { color: var(--gold) !important; font-weight: 600; }
