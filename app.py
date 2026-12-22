@@ -245,7 +245,7 @@ def search():
                     (city_id, season)
                 )
                 rate_data = cursor.fetchone()
-                base_rate = rate_data['standard_rate'] if rate_data else 0.0
+                base_rate = float(rate_data['standard_rate']) if rate_data else 0.0
         finally:
             db.close()
 
