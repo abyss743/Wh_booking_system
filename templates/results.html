@@ -1,0 +1,30 @@
+<!-- Student Name: Ivan Tamrakar -->
+<!-- Module: UFCFES-30-1 Web Development and Databases -->
+{% extends "base.html" %}
+{% block title %}Booking Summary{% endblock %}
+{% block content %}
+<section class="page">
+    <div class="container narrow">
+        <h1>Booking Summary</h1>
+        <div class="card" style="margin-top: 20px;">
+            <div class="card-body">
+                <p><strong>Season Detected:</strong> {{ season | capitalize }} Season</p>
+                <p><strong>Duration:</strong> {{ nights }} night(s)</p>
+                <p><strong>Room Type:</strong> {{ room_type | capitalize }}</p>
+                <p><strong>Guests:</strong> {{ num_guests }}</p>
+                <hr style="margin: 15px 0; border: 0; border-top: 1px solid #eee;">
+                <div class="price-row" style="font-size: 1.2rem;">
+                    <span>Total Price:</span>
+                    <strong style="color: var(--gold); font-size: 1.5rem;">{{ symbol }}{{ '%.2f'|format(total) }}</strong>
+                </div>
+                <p style="font-size: 0.85rem; color: var(--muted); margin-top: 10px;">
+                    * Prices calculated based on {{ currency }} exchange rates. 
+                    Advanced booking discounts and cancellation fees will be applied at checkout.
+                </p>
+                <a href="{{ url_for('search') }}" class="btn btn-outline" style="margin-top: 20px;">Modify Search</a>
+                <a href="#" class="btn btn-primary" style="margin-top: 20px;">Proceed to Booking</a>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

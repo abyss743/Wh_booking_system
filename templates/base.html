@@ -35,7 +35,9 @@
                     <li class="{% if request.endpoint == 'about' %}active{% endif %}">
                         <a href="{{ url_for('about') }}">About</a>
                     </li>
-                    
+                    <li class="{% if request.endpoint == 'search' %}active{% endif %}">
+                        <a href="{{ url_for('search') }}">Book Now</a>
+                    </li>
                     {% if session.user_id %}
                         <li class="{% if request.endpoint == 'profile' %}active{% endif %}">
                             <a href="{{ url_for('profile') }}">Profile</a>

@@ -1,0 +1,55 @@
+<!-- Student Name: Ivan Tamrakar -->
+<!-- Module: UFCFES-30-1 Web Development and Databases -->
+{% extends "base.html" %}
+{% block title %}Search & Book{% endblock %}
+{% block content %}
+<section class="page">
+    <div class="container narrow">
+        <h1>Find Your Perfect Stay</h1>
+        <form method="POST" action="{{ url_for('search') }}" class="search-form">
+            <div class="form-group">
+                <label for="city_id">Destination</label>
+                <select id="city_id" name="city_id" required>
+                    <option value="">Select a city...</option>
+                    {% for city in cities %}
+                        <option value="{{ city.city_id }}">{{ city.city_name }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="check_in">Check-in Date</label>
+                    <input type="date" id="check_in" name="check_in" required>
+                </div>
+                <div class="form-group">
+                    <label for="check_out">Check-out Date</label>
+                    <input type="date" id="check_out" name="check_out" required>
+                </div>
+            </div>
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="room_type">Room Type</label>
+                    <select id="room_type" name="room_type" required>
+                        <option value="standard">Standard (1 Guest)</option>
+                        <option value="double">Double (Max 2 Guests)</option>
+                        <option value="family">Family (Max 4 Guests)</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="num_guests">Number of Guests</label>
+                    <input type="number" id="num_guests" name="num_guests" min="1" max="4" value="1" required>
+                </div>
+            </div>
+            <div class="form-group">
+                <label for="currency">Currency</label>
+                <select id="currency" name="currency">
+                    <option value="GBP">GBP (£)</option>
+                    <option value="USD">USD ($)</option>
+                    <option value="EUR">EUR (€)</option>
+                </select>
+            </div>
+            <button type="submit" class="btn btn-primary full-width">Search Availability</button>
+        </form>
+    </div>
+</section>
+{% endblock %}

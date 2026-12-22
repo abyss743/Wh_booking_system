@@ -7,6 +7,11 @@ from flask import Flask, render_template, request, redirect, url_for, session, f
 from werkzeug.security import generate_password_hash, check_password_hash
 from flask_wtf.csrf import CSRFProtect # <-- ADD THIS IMPORT
 from dotenv import load_dotenv
+import re
+from datetime import datetime, timedelta
+
+# Exchange rates (Admin can update these later)
+EXCHANGE_RATES = {'GBP': 1.0, 'USD': 1.27, 'EUR': 1.17}
 
 load_dotenv()
 
@@ -67,6 +72,10 @@ def register():
         # --- SERVER-SIDE VALIDATION (Security) ---
         if len(username) < 3:
             flash('Username must be at least 3 characters.', 'error')
+            return redirect(url_for('register'))
+        
+        if not re.match(r"[^@]+@[^@]+\.[^@]+", email):
+            flash('Please enter a valid email address.', 'error')
             return redirect(url_for('register'))
             
         if password != confirm_password:
@@ -187,6 +196,102 @@ def index():
 @app.route('/about')
 def about():
     return render_template('about.html')
+@app.route('/search', methods=['GET', 'POST'])
+def search():
+    """Handle the search form and calculate pricing based on case study rules."""
+    if request.method == 'POST':
+        city_id = request.form.get('city_id')
+        check_in_str = request.form.get('check_in')
+        check_out_str = request.form.get('check_out')
+        room_type = request.form.get('room_type') # 'standard', 'double', 'family'
+        num_guests = int(request.form.get('num_guests'))
+        currency = request.form.get('currency', 'GBP')
+
+        # Parse dates
+        check_in = datetime.strptime(check_in_str, '%Y-%m-%d').date()
+        check_out = datetime.strptime(check_out_str, '%Y-%m-%d').date()
+        today = datetime.now().date()
+
+        # --- VALIDATION & CONSTRAINTS ---
+        nights = (check_out - check_in).days
+        
+        if nights <= 0:
+            flash('Check-out date must be after check-in date.', 'error')
+            return redirect(url_for('search'))
+        if nights > 30:
+            flash('Maximum stay is 30 days. Please make separate bookings.', 'error')
+            return redirect(url_for('search'))
+        if (check_in - today).days > 90:
+            flash('Bookings can only be made up to 3 months (90 days) in advance.', 'error')
+            return redirect(url_for('search'))
+        if num_guests < 1:
+            flash('At least 1 guest is required.', 'error')
+            return redirect(url_for('search'))
+
+        # --- PRICING LOGIC ---
+        # 1. Determine Season based on Check-in month
+        month = check_in.month
+        if month in [4, 5, 6, 7, 8, 11, 12]:
+            season = 'peak'
+        else:
+            season = 'off-peak'
+
+        # 2. Get Base Standard Rate from DB
+        db = get_db()
+        try:
+            with db.cursor() as cursor:
+                cursor.execute(
+                    "SELECT standard_rate FROM SeasonalRates WHERE city_id = %s AND season_type = %s",
+                    (city_id, season)
+                )
+                rate_data = cursor.fetchone()
+                base_rate = rate_data['standard_rate'] if rate_data else 0.0
+        finally:
+            db.close()
+
+        # 3. Apply Room Type Multipliers & Guest Rules
+        price_per_night = 0.0
+        if room_type == 'standard':
+            if num_guests > 1:
+                flash('Standard rooms can only accommodate 1 guest.', 'error')
+                return redirect(url_for('search'))
+            price_per_night = base_rate
+        elif room_type == 'double':
+            if num_guests > 2:
+                flash('Double rooms can accommodate a maximum of 2 guests.', 'error')
+                return redirect(url_for('search'))
+            # Base double price + extra 10% for 2nd guest
+            price_per_night = (base_rate * 1.20)
+            if num_guests == 2:
+                price_per_night += (base_rate * 0.10)
+        elif room_type == 'family':
+            if num_guests > 4:
+                flash('Family rooms can accommodate a maximum of 4 guests.', 'error')
+                return redirect(url_for('search'))
+            price_per_night = base_rate * 1.50
+
+        # 4. Calculate Total & Apply Currency
+        total_gbp = price_per_night * nights
+        exchange_rate = EXCHANGE_RATES.get(currency, 1.0)
+        total_converted = total_gbp * exchange_rate
+        symbol = '£' if currency == 'GBP' else ('$' if currency == 'USD' else '€')
+
+        # Pass data to results page
+        return render_template('results.html', 
+                               city_id=city_id, check_in=check_in_str, check_out=check_out_str,
+                               room_type=room_type, num_guests=num_guests, currency=currency,
+                               symbol=symbol, total=total_converted, nights=nights, season=season)
+
+    # GET request: Show the search form
+    db = get_db()
+    try:
+        with db.cursor() as cursor:
+            cursor.execute("SELECT city_id, city_name FROM Cities ORDER BY city_name")
+            cities = cursor.fetchall()
+    finally:
+        db.close()
+    
+    return render_template('search.html', cities=cities)
 
 if __name__ == '__main__':
     app.run(debug=True)
