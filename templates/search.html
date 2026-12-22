@@ -7,6 +7,9 @@
     <div class="container narrow">
         <h1>Find Your Perfect Stay</h1>
         <form method="POST" action="{{ url_for('search') }}" class="search-form">
+            <!-- CSRF token required because CSRFProtect is enabled globally -->
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
             <div class="form-group">
                 <label for="city_id">Destination</label>
                 <select id="city_id" name="city_id" required>
