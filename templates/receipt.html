@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block title %}Booking Receipt{% endblock %}
+{% block content %}
+<section class="page">
+    <div class="container narrow">
+        <div class="receipt-card">
+            <div class="receipt-header">
+                <h2>World Hotels</h2>
+                <p>Booking Receipt</p>
+                <p class="booking-ref">Ref: {{ booking.booking_reference }}</p>
+            </div>
+            <div class="receipt-body">
+                <div class="receipt-row"><span>Guest:</span> <strong>{{ booking.username }}</strong></div>
+                <div class="receipt-row"><span>Destination:</span> <strong>{{ booking.city_name }}</strong></div>
+                <div class="receipt-row"><span>Check-in:</span> <strong>{{ booking.check_in }}</strong></div>
+                <div class="receipt-row"><span>Check-out:</span> <strong>{{ booking.check_out }}</strong></div>
+                <div class="receipt-row"><span>Room Type:</span> <strong>{{ booking.num_guests }} Guest(s)</strong></div>
+                <hr>
+                <div class="receipt-row"><span>Base Price:</span> <span>£{{ '%.2f'|format(booking.base_price) }}</span></div>
+                <div class="receipt-row"><span>Discount Applied:</span> <span>{{ booking.discount_percent }}%</span></div>
+                <div class="receipt-row total"><span>Total Paid:</span> <strong>£{{ '%.2f'|format(booking.total_price) }}</strong></div>
+                <div class="receipt-row"><span>Status:</span> <span class="status-{{ booking.status }}">{{ booking.status | upper }}</span></div>
+            </div>
+            <div class="receipt-footer">
+                <a href="{{ url_for('my_bookings') }}" class="btn btn-outline">View My Bookings</a>
+                <button onclick="window.print()" class="btn btn-primary">Print Receipt</button>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

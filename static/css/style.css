@@ -289,3 +289,46 @@ a { text-decoration: none; color: inherit; }
 @media (min-width: 768px) {
     .form-row { grid-template-columns: 1fr 1fr; }
 }
+/* ---------- Receipt & Bookings ---------- */
+.receipt-card {
+    background: var(--white);
+    border: 2px dashed var(--navy);
+    border-radius: var(--radius);
+    padding: 40px;
+    margin-top: 20px;
+    max-width: 600px;
+    margin-left: auto;
+    margin-right: auto;
+}
+.receipt-header { text-align: center; border-bottom: 2px solid var(--navy); padding-bottom: 20px; margin-bottom: 20px; }
+.receipt-header h2 { margin-bottom: 5px; }
+.booking-ref { font-family: monospace; font-size: 1.2rem; color: var(--gold); font-weight: bold; }
+.receipt-row { display: flex; justify-content: space-between; padding: 8px 0; border-bottom: 1px solid #eee; }
+.receipt-row.total { font-size: 1.3rem; color: var(--navy); border-bottom: none; margin-top: 10px; }
+.receipt-footer { display: flex; justify-content: space-between; margin-top: 30px; gap: 10px; }
+
+.booking-list { display: flex; flex-direction: column; gap: 20px; }
+.booking-card {
+    background: var(--white);
+    padding: 20px;
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-left: 5px solid var(--navy);
+}
+.booking-card.status-cancelled { border-left-color: #b3261e; opacity: 0.8; }
+.booking-info h3 { margin-bottom: 5px; font-size: 1.2rem; }
+.booking-info .price { margin-top: 10px; font-weight: 600; }
+.booking-actions { display: flex; gap: 10px; flex-direction: column; }
+.btn-sm { padding: 6px 12px; font-size: 0.85rem; }
+.btn-danger { background: #b3261e; color: white; border: none; border-radius: 30px; cursor: pointer; }
+.btn-danger:hover { background: #8a1e17; }
+.status-badge { background: var(--navy); color: white; padding: 2px 8px; border-radius: 12px; font-size: 0.75rem; }
+.status-cancelled .status-badge { background: #b3261e; }
+
+@media print {
+    .site-header, .site-footer, .receipt-footer { display: none; }
+    .receipt-card { border: 2px solid black; box-shadow: none; }
+}

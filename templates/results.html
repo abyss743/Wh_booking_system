@@ -19,10 +19,24 @@
                 </div>
                 <p style="font-size: 0.85rem; color: var(--muted); margin-top: 10px;">
                     * Prices calculated based on {{ currency }} exchange rates. 
-                    Advanced booking discounts and cancellation fees will be applied at checkout.
+                    Advanced booking discounts will be applied at checkout.
                 </p>
-                <a href="{{ url_for('search') }}" class="btn btn-outline" style="margin-top: 20px;">Modify Search</a>
-                <a href="#" class="btn btn-primary" style="margin-top: 20px;">Proceed to Booking</a>
+                
+                <!-- Form to submit booking -->
+                <form method="POST" action="{{ url_for('book') }}" style="margin-top: 20px; display: flex; gap: 10px; flex-direction: column;">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <input type="hidden" name="city_id" value="{{ city_id }}">
+                    <input type="hidden" name="check_in" value="{{ check_in }}">
+                    <input type="hidden" name="check_out" value="{{ check_out }}">
+                    <input type="hidden" name="room_type" value="{{ room_type }}">
+                    <input type="hidden" name="num_guests" value="{{ num_guests }}">
+                    <input type="hidden" name="currency" value="{{ currency }}">
+                    <input type="hidden" name="base_total" value="{{ total }}">
+                    
+                    <button type="submit" class="btn btn-primary" style="width: 100%;">Proceed to Booking</button>
+                </form>
+                
+                <a href="{{ url_for('search') }}" class="btn btn-outline" style="margin-top: 10px; text-align: center;">Modify Search</a>
             </div>
         </div>
     </div>

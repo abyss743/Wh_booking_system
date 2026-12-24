@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% block title %}My Bookings{% endblock %}
+{% block content %}
+<section class="page">
+    <div class="container narrow">
+        <h1>My Bookings</h1>
+        {% if bookings %}
+            <div class="booking-list">
+                {% for b in bookings %}
+                <div class="booking-card status-{{ b.status }}">
+                    <div class="booking-info">
+                        <h3>{{ b.city_name }} <span class="booking-ref">{{ b.booking_reference }}</span></h3>
+                        <p>{{ b.check_in }} to {{ b.check_out }} &middot; {{ b.num_guests }} Guest(s)</p>
+                        <p class="price">Total: £{{ '%.2f'|format(b.total_price) }} <span class="status-badge">{{ b.status | upper }}</span></p>
+                    </div>
+                    <div class="booking-actions">
+                        <a href="{{ url_for('receipt', booking_id=b.booking_id) }}" class="btn btn-outline btn-sm">View Receipt</a>
+                        {% if b.status == 'confirmed' %}
+                        <form method="POST" action="{{ url_for('cancel_booking', booking_id=b.booking_id) }}" onsubmit="return confirm('Are you sure you want to cancel this booking? Cancellation fees may apply.');">
+                            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                            <button type="submit" class="btn btn-danger btn-sm">Cancel Booking</button>
+                        </form>
+                        {% endif %}
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        {% else %}
+            <p>You have no bookings yet. <a href="{{ url_for('search') }}">Search for a room</a>.</p>
+        {% endif %}
+    </div>
+</section>
+{% endblock %}
