@@ -111,3 +111,10 @@ INSERT INTO SeasonalRates (city_id, season_type, standard_rate) VALUES
 
 INSERT INTO Users (username, password_hash, email, role) VALUES 
 ('admin', 'placeholder_hash', 'admin@wh.com', 'admin');
+USE wh_booking;
+UPDATE Users SET role = 'admin' WHERE username = 'admin_test';
+SELECT username, role, password_hash FROM Users;
+USE wh_booking;
+ALTER TABLE Bookings ADD COLUMN booking_reference VARCHAR(20) AFTER booking_id;
+DELETE FROM BookingRooms;
+DELETE FROM Bookings;

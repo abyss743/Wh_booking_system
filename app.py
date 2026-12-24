@@ -396,12 +396,15 @@ def receipt(booking_id):
 @app.route('/my-bookings')
 @login_required
 def my_bookings():
+    """Show bookings for the logged-in user, with an optional status filter."""
+    status_filter = request.args.get('filter', 'all')  # 'all', 'active', or 'cancelled'
+
     db = get_db()
     bookings = []
     try:
         with db.cursor() as cursor:
             cursor.execute("""
-                SELECT b.*, c.city_name 
+                SELECT b.*, c.city_name
                 FROM Bookings b
                 JOIN Cities c ON b.city_id = c.city_id
                 WHERE b.user_id = %s
@@ -410,7 +413,14 @@ def my_bookings():
             bookings = cursor.fetchall()
     finally:
         db.close()
-    return render_template('my_bookings.html', bookings=bookings)
+
+    # Filter in Python so we never build SQL from user input
+    if status_filter == 'active':
+        bookings = [b for b in bookings if b['status'] == 'confirmed']
+    elif status_filter == 'cancelled':
+        bookings = [b for b in bookings if b['status'] == 'cancelled']
+
+    return render_template('my_bookings.html', bookings=bookings, current_filter=status_filter)
 
 @app.route('/cancel-booking/<int:booking_id>', methods=['POST'])
 @login_required
