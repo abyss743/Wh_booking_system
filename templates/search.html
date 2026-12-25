@@ -15,7 +15,9 @@
                 <select id="city_id" name="city_id" required>
                     <option value="">Select a city...</option>
                     {% for city in cities %}
-                        <option value="{{ city.city_id }}">{{ city.city_name }}</option>
+                        <option value="{{ city.city_id }}" {% if selected_city == city.city_id %}selected{% endif %}>
+                        {{ city.city_name }}
+                        </option>
                     {% endfor %}
                 </select>
             </div>

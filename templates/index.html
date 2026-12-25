@@ -15,10 +15,12 @@
 
 <section class="features">
     <div class="container feature-grid">
-        <div class="feature"><span class="feature-icon">📶</span><p>Free Wi-Fi</p></div>
-        <div class="feature"><span class="feature-icon">🍳</span><p>Breakfast Option</p></div>
-        <div class="feature"><span class="feature-icon">📺</span><p>Flat-Screen TV</p></div>
-        <div class="feature"><span class="feature-icon">🛎️</span><p>Room Service</p></div>
+        {% for feature in features %}
+        <div class="feature">
+            <span class="feature-icon">{{ feature.icon }}</span>
+            <p>{{ feature.feature_name }}</p>
+        </div>
+        {% endfor %}
     </div>
 </section>
 
@@ -43,7 +45,7 @@
                         <span>Off-peak season</span>
                         <strong>£{{ '%.2f'|format(city.offpeak_rate) }}</strong>
                     </div>
-                    <a href="#" class="btn btn-outline">View Rooms</a>
+                    <a href="{{ url_for('destination', city_id=city.city_id) }}" class="btn btn-outline">View Rooms</a>
                 </div>
             </article>
             {% endfor %}

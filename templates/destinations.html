@@ -1,0 +1,54 @@
+<!-- Student Name: Ivan Tamrakar -->
+<!-- Module: UFCFES-30-1 Web Development and Databases -->
+{% extends "base.html" %}
+{% block title %}{{ city.city_name }} Hotels{% endblock %}
+{% block content %}
+<section class="dest-hero">
+    <div class="container">
+        <h1>{{ city.city_name }}</h1>
+        <p>{{ city.total_capacity }} rooms available across all categories</p>
+        <div class="dest-rates">
+            <div><span>Peak season</span><strong>£{{ '%.2f'|format(city.peak_rate) }}</strong></div>
+            <div><span>Off-peak season</span><strong>£{{ '%.2f'|format(city.offpeak_rate) }}</strong></div>
+        </div>
+    </div>
+</section>
+
+<section class="page">
+    <div class="container">
+        <h2>Room Options</h2>
+        <p class="section-sub">Availability updates live from the database.</p>
+
+        <div class="room-grid">
+            {% for room in rooms %}
+            <div class="room-card {% if room.available == 0 %}sold-out{% endif %}">
+                <h3>{{ room.type_name }} Room</h3>
+                <p class="room-guests">Up to {{ room.max_guests }} guest(s)</p>
+                <div class="room-price">
+                    <span>From</span>
+                    <strong>£{{ '%.2f'|format(city.peak_rate * room.price_multiplier) }}</strong>
+                    <small>/night (peak)</small>
+                </div>
+                <div class="room-avail">
+                    <span class="avail-num">{{ room.available }}</span> of {{ room.total }} available
+                </div>
+                {% if room.features %}
+                <ul class="feature-list">
+                    {% for feat in room.features.split(', ') %}
+                        <li>✓ {{ feat }}</li>
+                    {% endfor %}
+                </ul>
+                {% endif %}
+                {% if room.available > 0 %}
+                    <a href="{{ url_for('search', city_id=city.city_id) }}" class="btn btn-primary">Book This Room</a>
+                {% else %}
+                    <span class="btn btn-disabled">Fully Booked</span>
+                {% endif %}
+            </div>
+            {% endfor %}
+        </div>
+
+        <a href="{{ url_for('index') }}" class="btn btn-outline" style="margin-top:20px;">Back to All Destinations</a>
+    </div>
+</section>
+{% endblock %}
