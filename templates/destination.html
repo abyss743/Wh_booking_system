@@ -30,7 +30,7 @@
                     <small>/night (peak)</small>
                 </div>
                 <div class="room-avail">
-                    <span class="avail-num">{{ room.available }}</span> of {{ room.total }} available
+                    <span class="avail-num">{{ room.available | int }}</span> of {{ room.total | int }} available
                 </div>
                 {% if room.features %}
                 <ul class="feature-list">
