@@ -480,6 +480,24 @@ def destination(city_id):
     rooms = []
     try:
         with db.cursor() as cursor:
+            # STEP 1: Fetch the city details FIRST
+            cursor.execute("""
+                SELECT c.*, 
+                       MAX(CASE WHEN s.season_type='peak' THEN s.standard_rate END) AS peak_rate,
+                       MAX(CASE WHEN s.season_type='off-peak' THEN s.standard_rate END) AS offpeak_rate
+                FROM Cities c
+                LEFT JOIN SeasonalRates s ON c.city_id = s.city_id
+                WHERE c.city_id = %s
+                GROUP BY c.city_id, c.city_name, c.total_capacity
+            """, (city_id,))
+            city = cursor.fetchone()
+
+            # STEP 2: If city doesn't exist, redirect
+            if not city:
+                flash('Destination not found.', 'error')
+                return redirect(url_for('index'))
+
+            # STEP 3: Fetch room types with availability and features (using subquery to avoid duplication)
             cursor.execute("""
                 SELECT rt.type_id, rt.type_name, rt.max_guests, rt.price_multiplier,
                        COUNT(r.room_id) AS total,
@@ -490,24 +508,6 @@ def destination(city_id):
                         WHERE rtf.type_id = rt.type_id) AS features
                 FROM RoomTypes rt
                 LEFT JOIN Rooms r ON rt.type_id = r.type_id AND r.city_id = %s
-                GROUP BY rt.type_id, rt.type_name, rt.max_guests, rt.price_multiplier
-                ORDER BY rt.type_id
-            """, (city_id,))
-            rooms = cursor.fetchall()
-
-            if not city:
-                flash('Destination not found.', 'error')
-                return redirect(url_for('index'))
-
-            cursor.execute("""
-                SELECT rt.type_id, rt.type_name, rt.max_guests, rt.price_multiplier,
-                       COUNT(r.room_id) AS total,
-                       SUM(CASE WHEN r.status = 'available' THEN 1 ELSE 0 END) AS available,
-                       GROUP_CONCAT(f.feature_name ORDER BY f.feature_name SEPARATOR ', ') AS features
-                FROM RoomTypes rt
-                LEFT JOIN Rooms r ON rt.type_id = r.type_id AND r.city_id = %s
-                LEFT JOIN RoomTypeFeatures rtf ON rt.type_id = rtf.type_id
-                LEFT JOIN Features f ON rtf.feature_id = f.feature_id
                 GROUP BY rt.type_id, rt.type_name, rt.max_guests, rt.price_multiplier
                 ORDER BY rt.type_id
             """, (city_id,))

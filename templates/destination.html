@@ -32,7 +32,7 @@
                 <div class="room-avail">
                     <span class="avail-num">{{ room.available | int }}</span> of {{ room.total | int }} available
                 </div>
-                {% if room.features %}
+                {% if room.features %}/
                 <ul class="feature-list">
                     {% for feat in room.features.split(', ') %}
                         <li>✓ {{ feat }}</li>
