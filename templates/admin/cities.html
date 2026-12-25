@@ -1,0 +1,56 @@
+<!-- Student Name: Ivan Tamrakar -->
+<!-- Module: UFCFES-30-1 Web Development and Databases -->
+{% extends "base.html" %}
+{% block title %}Manage Destinations{% endblock %}
+{% block content %}
+<section class="page">
+    <div class="container">
+        <h1>Manage Destinations</h1>
+        <a href="{{ url_for('admin_dashboard') }}" class="btn btn-outline btn-sm">Back to Dashboard</a>
+
+        <div class="admin-table-wrap">
+            <table class="admin-table">
+                <thead>
+                    <tr><th>City</th><th>Capacity</th><th>Peak £</th><th>Off-peak £</th><th>Actions</th></tr>
+                </thead>
+                <tbody>
+                    {% for c in cities %}
+                    <tr>
+                        <form method="POST" action="{{ url_for('admin_update_city') }}">
+                            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                            <input type="hidden" name="city_id" value="{{ c.city_id }}">
+                            <td><input type="text" name="city_name" value="{{ c.city_name }}" required></td>
+                            <td><input type="number" name="total_capacity" value="{{ c.total_capacity }}" min="1" required></td>
+                            <td><input type="number" name="peak_rate" value="{{ '%.2f'|format(c.peak_rate) }}" step="0.01" required></td>
+                            <td><input type="number" name="offpeak_rate" value="{{ '%.2f'|format(c.offpeak_rate) }}" step="0.01" required></td>
+                            <td class="table-actions">
+                                <button type="submit" class="btn btn-primary btn-sm">Save</button>
+                        </form>
+                                <form method="POST" action="{{ url_for('admin_delete_city', city_id=c.city_id) }}"
+                                      onsubmit="return confirm('Delete {{ c.city_name }} and ALL its rooms and rates?');">
+                                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                    <button type="submit" class="btn btn-danger btn-sm">Delete</button>
+                                </form>
+                            </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        <div class="auth-container" style="margin-top:30px;">
+            <h3>Add New Destination</h3>
+            <form method="POST" action="{{ url_for('admin_add_city') }}">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <div class="form-group"><label>City Name</label><input type="text" name="city_name" required></div>
+                <div class="form-row">
+                    <div class="form-group"><label>Capacity</label><input type="number" name="total_capacity" min="1" required></div>
+                    <div class="form-group"><label>Peak Rate (£)</label><input type="number" name="peak_rate" step="0.01" required></div>
+                </div>
+                <div class="form-group"><label>Off-peak Rate (£)</label><input type="number" name="offpeak_rate" step="0.01" required></div>
+                <button type="submit" class="btn btn-primary full-width">Add Destination</button>
+            </form>
+        </div>
+    </div>
+</section>
+{% endblock %}

@@ -118,3 +118,44 @@ USE wh_booking;
 ALTER TABLE Bookings ADD COLUMN booking_reference VARCHAR(20) AFTER booking_id;
 DELETE FROM BookingRooms;
 DELETE FROM Bookings;
+USE wh_booking;
+USE wh_booking;
+
+CREATE TABLE IF NOT EXISTS Currencies (
+    code VARCHAR(3) PRIMARY KEY,
+    name VARCHAR(50) NOT NULL,
+    symbol VARCHAR(5) NOT NULL,
+    rate DECIMAL(10,4) NOT NULL
+);
+
+INSERT INTO Currencies (code, name, symbol, rate) VALUES
+('GBP', 'British Pound', '£', 1.0000),
+('USD', 'US Dollar', '$', 1.2700),
+('EUR', 'Euro', '€', 1.1700)
+ON DUPLICATE KEY UPDATE rate = VALUES(rate);
+
+CREATE TABLE IF NOT EXISTS Features (
+    feature_id INT AUTO_INCREMENT PRIMARY KEY,
+    feature_name VARCHAR(50) NOT NULL UNIQUE,
+    icon VARCHAR(10) NOT NULL
+);
+
+-- Many-to-many junction: a room type can have many features, a feature can belong to many types
+CREATE TABLE IF NOT EXISTS RoomTypeFeatures (
+    type_id INT,
+    feature_id INT,
+    PRIMARY KEY (type_id, feature_id),
+    FOREIGN KEY (type_id) REFERENCES RoomTypes(type_id) ON DELETE CASCADE,
+    FOREIGN KEY (feature_id) REFERENCES Features(feature_id) ON DELETE CASCADE
+);
+
+INSERT INTO Features (feature_name, icon) VALUES
+('Free Wi-Fi', '📶'), ('Mini-bar', '🍸'), ('Flat-Screen TV', '📺'),
+('Breakfast Option', '🍳'), ('Room Service', '🛎️')
+ON DUPLICATE KEY UPDATE icon = VALUES(icon);
+
+INSERT INTO RoomTypeFeatures (type_id, feature_id) VALUES
+(1,1),(1,3),          -- Standard: Wifi, TV
+(2,1),(2,2),(2,3),    -- Double: Wifi, Mini-bar, TV
+(3,1),(3,3),(3,4),(3,5) -- Family: Wifi, TV, Breakfast, Room Service
+ON DUPLICATE KEY UPDATE type_id = VALUES(type_id);

@@ -1,15 +1,27 @@
 <!-- Student Name: Ivan Tamrakar -->
 <!-- Module: UFCFES-30-1 Web Development and Databases -->
 {% extends "base.html" %}
-
 {% block title %}Admin Dashboard{% endblock %}
-
 {% block content %}
 <section class="page">
-    <div class="container narrow">
+    <div class="container">
         <h1>Admin Dashboard</h1>
-        <p>Welcome, Administrator. The full management panel (reports, user management, room status) will be built here.</p>
-        <a href="{{ url_for('index') }}" class="btn btn-outline">Return to Home</a>
+        <p class="section-sub">Welcome, {{ session['username'] }}. Manage destinations, prices, users and rooms.</p>
+
+        <div class="stat-grid">
+            <div class="stat-card"><span class="stat-num">{{ stats.cities }}</span><span class="stat-label">Destinations</span></div>
+            <div class="stat-card"><span class="stat-num">{{ stats.users }}</span><span class="stat-label">Registered Users</span></div>
+            <div class="stat-card"><span class="stat-num">{{ stats.rooms }}</span><span class="stat-label">Total Rooms</span></div>
+            <div class="stat-card"><span class="stat-num">{{ stats.bookings }}</span><span class="stat-label">Confirmed Bookings</span></div>
+            <div class="stat-card"><span class="stat-num">£{{ '%.2f'|format(stats.revenue) }}</span><span class="stat-label">Total Revenue</span></div>
+        </div>
+
+        <div class="admin-grid">
+            <a href="{{ url_for('admin_cities') }}" class="admin-tile"><h3>Destinations</h3><p>Add, update or remove hotels and their seasonal prices.</p></a>
+            <a href="{{ url_for('admin_currencies') }}" class="admin-tile"><h3>Currencies</h3><p>Manage exchange rates for multi-currency pricing.</p></a>
+            <a href="{{ url_for('admin_users') }}" class="admin-tile"><h3>Users</h3><p>View accounts, change roles and reset passwords.</p></a>
+            <a href="{{ url_for('admin_rooms') }}" class="admin-tile"><h3>Rooms</h3><p>Check and set room status (available / booked).</p></a>
+        </div>
     </div>
 </section>
 {% endblock %}

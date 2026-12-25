@@ -1,0 +1,52 @@
+<!-- Student Name: Ivan Tamrakar -->
+<!-- Module: UFCFES-30-1 Web Development and Databases -->
+{% extends "base.html" %}
+{% block title %}Manage Rooms{% endblock %}
+{% block content %}
+<section class="page">
+    <div class="container">
+        <h1>Manage Rooms</h1>
+        <a href="{{ url_for('admin_dashboard') }}" class="btn btn-outline btn-sm">Back to Dashboard</a>
+
+        <form method="GET" action="{{ url_for('admin_rooms') }}" class="filter-form">
+            <div class="form-group">
+                <label>Select Destination</label>
+                <select name="city_id" onchange="this.form.submit()">
+                    <option value="">-- Choose a city --</option>
+                    {% for c in cities %}
+                        <option value="{{ c.city_id }}" {% if selected_city == c.city_id %}selected{% endif %}>{{ c.city_name }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+        </form>
+
+        {% if selected_city %}
+        <div class="admin-table-wrap">
+            <table class="admin-table">
+                <thead><tr><th>Room</th><th>Type</th><th>Status</th><th>Action</th></tr></thead>
+                <tbody>
+                    {% for r in rooms %}
+                    <tr>
+                        <td>{{ r.room_number }}</td>
+                        <td>{{ r.type_name }}</td>
+                        <td><span class="status-pill {{ r.status }}">{{ r.status }}</span></td>
+                        <td>
+                            <form method="POST" action="{{ url_for('admin_update_room_status') }}">
+                                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                <input type="hidden" name="room_id" value="{{ r.room_id }}">
+                                <input type="hidden" name="city_id" value="{{ selected_city }}">
+                                <input type="hidden" name="status" value="{{ 'booked' if r.status=='available' else 'available' }}">
+                                <button type="submit" class="btn btn-outline btn-sm">Mark {{ 'Booked' if r.status=='available' else 'Available' }}</button>
+                            </form>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+            <p class="empty-state">Select a destination above to view and manage its rooms.</p>
+        {% endif %}
+    </div>
+</section>
+{% endblock %}

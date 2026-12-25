@@ -160,10 +160,295 @@ def profile():
             
     return render_template('auth/profile.html')
 
+# ================= ADMIN DASHBOARD =================
+
 @app.route('/admin')
 @admin_required
 def admin_dashboard():
-    return render_template('admin/dashboard.html')
+    """Admin landing page with live statistics pulled from the database."""
+    db = get_db()
+    stats = {}
+    try:
+        with db.cursor() as cursor:
+            cursor.execute("SELECT COUNT(*) AS total FROM Cities")
+            stats['cities'] = cursor.fetchone()['total']
+            cursor.execute("SELECT COUNT(*) AS total FROM Users WHERE role = 'standard'")
+            stats['users'] = cursor.fetchone()['total']
+            cursor.execute("SELECT COUNT(*) AS total FROM Rooms")
+            stats['rooms'] = cursor.fetchone()['total']
+            cursor.execute("SELECT COUNT(*) AS total FROM Bookings WHERE status = 'confirmed'")
+            stats['bookings'] = cursor.fetchone()['total']
+            cursor.execute("SELECT COALESCE(SUM(total_price), 0) AS revenue FROM Bookings WHERE status = 'confirmed'")
+            stats['revenue'] = float(cursor.fetchone()['revenue'])
+    finally:
+        db.close()
+    return render_template('admin/dashboard.html', stats=stats)
+
+
+# ---------- MANAGE DESTINATIONS (HOTELS) ----------
+
+@app.route('/admin/cities')
+@admin_required
+def admin_cities():
+    """List all destinations with edit/delete actions."""
+    db = get_db()
+    try:
+        with db.cursor() as cursor:
+            cursor.execute("""
+                SELECT c.*, 
+                       MAX(CASE WHEN s.season_type='peak' THEN s.standard_rate END) AS peak_rate,
+                       MAX(CASE WHEN s.season_type='off-peak' THEN s.standard_rate END) AS offpeak_rate
+                FROM Cities c
+                LEFT JOIN SeasonalRates s ON c.city_id = s.city_id
+                GROUP BY c.city_id
+                ORDER BY c.city_name
+            """)
+            cities = cursor.fetchall()
+    finally:
+        db.close()
+    return render_template('admin/cities.html', cities=cities)
+
+
+@app.route('/admin/cities/add', methods=['POST'])
+@admin_required
+def admin_add_city():
+    """Create a new destination with its peak and off-peak rates."""
+    city_name = request.form.get('city_name', '').strip()
+    capacity = int(request.form.get('total_capacity', 0))
+    peak = float(request.form.get('peak_rate', 0))
+    offpeak = float(request.form.get('offpeak_rate', 0))
+
+    if not city_name or capacity <= 0:
+        flash('City name and a positive capacity are required.', 'error')
+        return redirect(url_for('admin_cities'))
+
+    db = get_db()
+    try:
+        with db.cursor() as cursor:
+            cursor.execute(
+                "INSERT INTO Cities (city_name, total_capacity) VALUES (%s, %s)",
+                (city_name, capacity)
+            )
+            new_id = cursor.lastrowid
+            cursor.execute(
+                "INSERT INTO SeasonalRates (city_id, season_type, standard_rate) VALUES (%s, 'peak', %s)",
+                (new_id, peak)
+            )
+            cursor.execute(
+                "INSERT INTO SeasonalRates (city_id, season_type, standard_rate) VALUES (%s, 'off-peak', %s)",
+                (new_id, offpeak)
+            )
+        db.commit()
+        flash(f'Destination "{city_name}" added successfully.', 'success')
+    except pymysql.err.IntegrityError:
+        flash('A city with that name already exists.', 'error')
+    finally:
+        db.close()
+    return redirect(url_for('admin_cities'))
+
+
+@app.route('/admin/cities/update', methods=['POST'])
+@admin_required
+def admin_update_city():
+    """Update an existing destination and its seasonal rates."""
+    city_id = int(request.form.get('city_id'))
+    city_name = request.form.get('city_name', '').strip()
+    capacity = int(request.form.get('total_capacity', 0))
+    peak = float(request.form.get('peak_rate', 0))
+    offpeak = float(request.form.get('offpeak_rate', 0))
+
+    db = get_db()
+    try:
+        with db.cursor() as cursor:
+            cursor.execute(
+                "UPDATE Cities SET city_name = %s, total_capacity = %s WHERE city_id = %s",
+                (city_name, capacity, city_id)
+            )
+            cursor.execute(
+                "UPDATE SeasonalRates SET standard_rate = %s WHERE city_id = %s AND season_type = 'peak'",
+                (peak, city_id)
+            )
+            cursor.execute(
+                "UPDATE SeasonalRates SET standard_rate = %s WHERE city_id = %s AND season_type = 'off-peak'",
+                (offpeak, city_id)
+            )
+        db.commit()
+        flash('Destination updated successfully.', 'success')
+    except Exception as e:
+        flash(f'Update failed: {str(e)}', 'error')
+    finally:
+        db.close()
+    return redirect(url_for('admin_cities'))
+
+
+@app.route('/admin/cities/delete/<int:city_id>', methods=['POST'])
+@admin_required
+def admin_delete_city(city_id):
+    """Delete a destination. ON DELETE CASCADE removes related rooms/rates."""
+    db = get_db()
+    try:
+        with db.cursor() as cursor:
+            cursor.execute("SELECT city_name FROM Cities WHERE city_id = %s", (city_id,))
+            city = cursor.fetchone()
+            if city:
+                cursor.execute("DELETE FROM Cities WHERE city_id = %s", (city_id,))
+                db.commit()
+                flash(f'Destination "{city["city_name"]}" and all linked rooms/rates deleted.', 'info')
+            else:
+                flash('Destination not found.', 'error')
+    finally:
+        db.close()
+    return redirect(url_for('admin_cities'))
+
+
+# ---------- MANAGE EXCHANGE RATES ----------
+
+@app.route('/admin/currencies', methods=['GET', 'POST'])
+@admin_required
+def admin_currencies():
+    """View and update exchange rates (stored in a simple table)."""
+    db = get_db()
+    try:
+        with db.cursor() as cursor:
+            cursor.execute("SELECT * FROM Currencies ORDER BY code")
+            rates = cursor.fetchall()
+    finally:
+        db.close()
+
+    if request.method == 'POST':
+        code = request.form.get('code')
+        rate = float(request.form.get('rate', 1.0))
+        db = get_db()
+        try:
+            with db.cursor() as cursor:
+                cursor.execute(
+                    "UPDATE Currencies SET rate = %s WHERE code = %s",
+                    (rate, code)
+                )
+            db.commit()
+            flash(f'{code} exchange rate updated to {rate}.', 'success')
+        finally:
+            db.close()
+        return redirect(url_for('admin_currencies'))
+
+    return render_template('admin/currencies.html', rates=rates)
+
+
+# ---------- MANAGE USERS ----------
+
+@app.route('/admin/users')
+@admin_required
+def admin_users():
+    """List all registered users with role and booking counts."""
+    db = get_db()
+    try:
+        with db.cursor() as cursor:
+            cursor.execute("""
+                SELECT u.*, COUNT(b.booking_id) AS booking_count
+                FROM Users u
+                LEFT JOIN Bookings b ON u.user_id = b.user_id
+                GROUP BY u.user_id
+                ORDER BY u.created_at DESC
+            """)
+            users = cursor.fetchall()
+    finally:
+        db.close()
+    return render_template('admin/users.html', users=users)
+
+
+@app.route('/admin/users/role', methods=['POST'])
+@admin_required
+def admin_update_role():
+    """Promote or demote a user between standard and admin."""
+    user_id = int(request.form.get('user_id'))
+    new_role = request.form.get('role')
+
+    if new_role not in ('standard', 'admin'):
+        flash('Invalid role.', 'error')
+        return redirect(url_for('admin_users'))
+
+    db = get_db()
+    try:
+        with db.cursor() as cursor:
+            cursor.execute("UPDATE Users SET role = %s WHERE user_id = %s", (new_role, user_id))
+        db.commit()
+        flash('User role updated.', 'success')
+    finally:
+        db.close()
+    return redirect(url_for('admin_users'))
+
+
+@app.route('/admin/users/reset-password', methods=['POST'])
+@admin_required
+def admin_reset_password():
+    """Admin resets another user's password (hashed, never plain text)."""
+    user_id = int(request.form.get('user_id'))
+    new_password = request.form.get('new_password', '')
+
+    if len(new_password) < 6:
+        flash('Password must be at least 6 characters.', 'error')
+        return redirect(url_for('admin_users'))
+
+    hashed = generate_password_hash(new_password)
+    db = get_db()
+    try:
+        with db.cursor() as cursor:
+            cursor.execute("UPDATE Users SET password_hash = %s WHERE user_id = %s", (hashed, user_id))
+        db.commit()
+        flash('Password reset successfully.', 'success')
+    finally:
+        db.close()
+    return redirect(url_for('admin_users'))
+
+
+# ---------- MANAGE ROOM STATUS ----------
+
+@app.route('/admin/rooms')
+@admin_required
+def admin_rooms():
+    """List rooms for a selected city with status toggles."""
+    city_id = request.args.get('city_id', type=int)
+    db = get_db()
+    cities = []
+    rooms = []
+    try:
+        with db.cursor() as cursor:
+            cursor.execute("SELECT city_id, city_name FROM Cities ORDER BY city_name")
+            cities = cursor.fetchall()
+            if city_id:
+                cursor.execute("""
+                    SELECT r.*, rt.type_name
+                    FROM Rooms r
+                    JOIN RoomTypes rt ON r.type_id = rt.type_id
+                    WHERE r.city_id = %s
+                    ORDER BY rt.type_name, r.room_number
+                """, (city_id,))
+                rooms = cursor.fetchall()
+    finally:
+        db.close()
+    return render_template('admin/rooms.html', cities=cities, rooms=rooms, selected_city=city_id)
+
+
+@app.route('/admin/rooms/status', methods=['POST'])
+@admin_required
+def admin_update_room_status():
+    """Toggle a room between available and booked."""
+    room_id = int(request.form.get('room_id'))
+    new_status = request.form.get('status')
+    city_id = request.form.get('city_id')
+
+    if new_status not in ('available', 'booked'):
+        flash('Invalid status.', 'error')
+    else:
+        db = get_db()
+        try:
+            with db.cursor() as cursor:
+                cursor.execute("UPDATE Rooms SET status = %s WHERE room_id = %s", (new_status, room_id))
+            db.commit()
+            flash(f'Room marked as {new_status}.', 'success')
+        finally:
+            db.close()
+    return redirect(url_for('admin_rooms', city_id=city_id))
 
 # --- PUBLIC ROUTES ---
 
@@ -182,9 +467,51 @@ def index():
                 ORDER BY c.city_name
             """)
             cities = cursor.fetchall()
+            cursor.execute("SELECT feature_name, icon FROM Features ORDER BY feature_id")
+            features = cursor.fetchall()
     finally:
         db.close()
-    return render_template('index.html', cities=cities)
+    return render_template('index.html', cities=cities, features=features)
+@app.route('/destination/<int:city_id>')
+def destination(city_id):
+    """Dynamic page showing a city's rates, room-type breakdown with live availability, and features."""
+    db = get_db()
+    city = None
+    rooms = []
+    try:
+        with db.cursor() as cursor:
+            cursor.execute("""
+                SELECT c.*, 
+                       MAX(CASE WHEN s.season_type='peak' THEN s.standard_rate END) AS peak_rate,
+                       MAX(CASE WHEN s.season_type='off-peak' THEN s.standard_rate END) AS offpeak_rate
+                FROM Cities c
+                LEFT JOIN SeasonalRates s ON c.city_id = s.city_id
+                WHERE c.city_id = %s
+                GROUP BY c.city_id
+            """, (city_id,))
+            city = cursor.fetchone()
+
+            if not city:
+                flash('Destination not found.', 'error')
+                return redirect(url_for('index'))
+
+            cursor.execute("""
+                SELECT rt.type_id, rt.type_name, rt.max_guests, rt.price_multiplier,
+                       COUNT(r.room_id) AS total,
+                       SUM(CASE WHEN r.status = 'available' THEN 1 ELSE 0 END) AS available,
+                       GROUP_CONCAT(f.feature_name ORDER BY f.feature_name SEPARATOR ', ') AS features
+                FROM RoomTypes rt
+                LEFT JOIN Rooms r ON rt.type_id = r.type_id AND r.city_id = %s
+                LEFT JOIN RoomTypeFeatures rtf ON rt.type_id = rtf.type_id
+                LEFT JOIN Features f ON rtf.feature_id = f.feature_id
+                GROUP BY rt.type_id, rt.type_name, rt.max_guests, rt.price_multiplier
+                ORDER BY rt.type_id
+            """, (city_id,))
+            rooms = cursor.fetchall()
+    finally:
+        db.close()
+
+    return render_template('destination.html', city=city, rooms=rooms)
 
 @app.route('/about')
 def about():
@@ -267,9 +594,16 @@ def search():
             return redirect(url_for('search'))
 
         total_gbp = price_per_night * nights
-        exchange_rate = EXCHANGE_RATES.get(currency, 1.0)
+        db2 = get_db()
+        try:
+            with db2.cursor() as c2:
+                c2.execute("SELECT rate, symbol FROM Currencies WHERE code = %s", (currency,))
+                cur = c2.fetchone()
+                exchange_rate = float(cur['rate']) if cur else 1.0
+                symbol = cur['symbol'] if cur else '£'
+        finally:
+            db2.close()
         total_converted = total_gbp * exchange_rate
-        symbol = '£' if currency == 'GBP' else ('$' if currency == 'USD' else '€')
 
         return render_template('results.html', 
                                city_id=city_id, check_in=check_in_str, check_out=check_out_str,
@@ -284,8 +618,8 @@ def search():
             cities = cursor.fetchall()
     finally:
         db.close()
-    
-    return render_template('search.html', cities=cities)
+    preselected_city = request.args.get('city_id', type=int)
+    return render_template('search.html', cities=cities, selected_city=preselected_city)
 
 @app.route('/seed-rooms')
 def seed_rooms():

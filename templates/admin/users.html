@@ -1,0 +1,43 @@
+<!-- Student Name: Ivan Tamrakar -->
+<!-- Module: UFCFES-30-1 Web Development and Databases -->
+{% extends "base.html" %}
+{% block title %}Manage Users{% endblock %}
+{% block content %}
+<section class="page">
+    <div class="container">
+        <h1>Manage Users</h1>
+        <a href="{{ url_for('admin_dashboard') }}" class="btn btn-outline btn-sm">Back to Dashboard</a>
+
+        <div class="admin-table-wrap">
+            <table class="admin-table">
+                <thead><tr><th>Username</th><th>Email</th><th>Role</th><th>Bookings</th><th>Joined</th><th>Actions</th></tr></thead>
+                <tbody>
+                    {% for u in users %}
+                    <tr>
+                        <td>{{ u.username }}</td>
+                        <td>{{ u.email }}</td>
+                        <td><span class="role-badge {{ 'role-admin' if u.role=='admin' else '' }}">{{ u.role }}</span></td>
+                        <td>{{ u.booking_count }}</td>
+                        <td>{{ u.created_at.strftime('%d/%m/%Y') if u.created_at else '-' }}</td>
+                        <td class="table-actions">
+                            <form method="POST" action="{{ url_for('admin_update_role') }}" style="display:inline;">
+                                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                <input type="hidden" name="user_id" value="{{ u.user_id }}">
+                                <input type="hidden" name="role" value="{{ 'standard' if u.role=='admin' else 'admin' }}">
+                                <button type="submit" class="btn btn-outline btn-sm">Make {{ 'Standard' if u.role=='admin' else 'Admin' }}</button>
+                            </form>
+                            <form method="POST" action="{{ url_for('admin_reset_password') }}" style="display:inline;">
+                                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                <input type="hidden" name="user_id" value="{{ u.user_id }}">
+                                <input type="password" name="new_password" placeholder="New password" minlength="6" style="width:120px;">
+                                <button type="submit" class="btn btn-primary btn-sm">Reset</button>
+                            </form>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</section>
+{% endblock %}
