@@ -183,6 +183,74 @@ def admin_dashboard():
     finally:
         db.close()
     return render_template('admin/dashboard.html', stats=stats)
+@app.route('/admin/reports')
+@admin_required
+def admin_reports():
+    """Generate analytical reports for the admin dashboard."""
+    db = get_db()
+    monthly_revenue = []
+    top_destinations = []
+    top_customers = []
+    occupancy = {'available': 0, 'booked': 0}
+
+    try:
+        with db.cursor() as cursor:
+            # 1. Monthly Revenue (Last 12 months)
+            cursor.execute("""
+                SELECT DATE_FORMAT(booking_date, '%b %Y') AS month, 
+                       SUM(total_price) AS revenue
+                FROM Bookings 
+                WHERE status = 'confirmed'
+                GROUP BY DATE_FORMAT(booking_date, '%Y-%m')
+                ORDER BY booking_date DESC
+                LIMIT 12
+            """)
+            monthly_revenue = cursor.fetchall()
+
+            # 2. Top 5 Destinations by Revenue
+            cursor.execute("""
+                SELECT c.city_name, SUM(b.total_price) AS revenue, COUNT(b.booking_id) AS bookings
+                FROM Bookings b
+                JOIN Cities c ON b.city_id = c.city_id
+                WHERE b.status = 'confirmed'
+                GROUP BY c.city_id
+                ORDER BY revenue DESC
+                LIMIT 5
+            """)
+            top_destinations = cursor.fetchall()
+
+            # 3. Top 5 Customers by Spending
+            cursor.execute("""
+                SELECT u.username, u.email, SUM(b.total_price) AS spent, COUNT(b.booking_id) AS trips
+                FROM Bookings b
+                JOIN Users u ON b.user_id = u.user_id
+                WHERE b.status = 'confirmed'
+                GROUP BY u.user_id
+                ORDER BY spent DESC
+                LIMIT 5
+            """)
+            top_customers = cursor.fetchall()
+
+            # 4. Room Occupancy Stats
+            cursor.execute("SELECT status, COUNT(*) AS count FROM Rooms GROUP BY status")
+            stats = cursor.fetchall()
+            for row in stats:
+                if row['status'] == 'available':
+                    occupancy['available'] = row['count']
+                elif row['status'] == 'booked':
+                    occupancy['booked'] = row['count']
+    finally:
+        db.close()
+
+    # Calculate max revenue for the CSS bar chart scaling
+    max_rev = max([r['revenue'] for r in monthly_revenue]) if monthly_revenue else 1
+
+    return render_template('admin/reports.html', 
+                           monthly_revenue=monthly_revenue, 
+                           top_destinations=top_destinations, 
+                           top_customers=top_customers, 
+                           occupancy=occupancy,
+                           max_rev=max_rev)
 
 
 # ---------- MANAGE DESTINATIONS (HOTELS) ----------
