@@ -1,0 +1,14 @@
+<!-- Student Name: Ivan Tamrakar -->
+<!-- Module: UFCFES-30-1 Web Development and Databases -->
+{% extends "base.html" %}
+{% block title %}Page Not Found{% endblock %}
+{% block content %}
+<section class="page" style="text-align: center; padding: 100px 0;">
+    <div class="container narrow">
+        <h1 style="font-size: 4rem; color: var(--gold);">404</h1>
+        <h2>Oops! The page you're looking for doesn't exist.</h2>
+        <p>It might have been moved, deleted, or you typed the URL incorrectly.</p>
+        <a href="{{ url_for('index') }}" class="btn btn-primary" style="margin-top: 20px;">Return Home</a>
+    </div>
+</section>
+{% endblock %}
